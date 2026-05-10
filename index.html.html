@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🎁 Someone Sent You a Gift!</title>
+<meta property="og:title" content="🎁 Someone Sent You a Special Gift!"/>
+<meta property="og:description" content="Click to reveal your exclusive reward. Limited time only!"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --cream: #f5f0e8;
+    --gold: #c8922a;
+    --gold2: #f0c060;
+    --red: #c0392b;
+    --green: #1a6b3c;
+    --muted: #7a7060;
+    --card: #fffdf7;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Subtle dot grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #c8922a22 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Corner ornaments */
+  body::after {
+    content: '✦';
+    position: fixed;
+    font-size: 200px;
+    color: rgba(200,146,42,0.04);
+    top: -40px; right: -40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SCREEN 1: ENVELOPE / INVITE ===== */
+  #screen-invite {
+    position: relative;
+    z-index: 10;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    animation: rise 0.9s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .from-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 0.72rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 99px;
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+  .from-badge span { color: var(--gold2); }
+
+  /* Envelope */
+  .envelope-wrap {
+    position: relative;
+    margin: 0 auto 36px;
+    width: 200px;
+    height: 160px;
+    cursor: pointer;
+  }
+  .envelope {
+    width: 200px;
+    height: 140px;
+    background: var(--card);
+    border-radius: 4px 4px 10px 10px;
+    border: 2px solid #d4c9aa;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    position: relative;
+    overflow: visible;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .envelope-wrap:hover .envelope {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  }
+  /* Envelope flap */
+  .envelope::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 70px;
+    background: linear-gradient(160deg, #ede8d8, #ddd5bc);
+    clip-path: polygon(0 0, 100% 0, 50% 65%);
+    border-radius: 4px 4px 0 0;
+    border-bottom: 1.5px solid #c8bfa0;
+    z-index: 2;
+    transition: transform 0.4s ease;
+    transform-origin: top center;
+  }
+  .envelope-wrap:hover .envelope::before {
+    transform: rotateX(-30deg);
+  }
+  /* Envelope bottom folds */
+  .envelope::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(180deg, #ede8d8, #e0d9c4);
+    clip-path: polygon(0 100%, 50% 40%, 100% 100%);
+    z-index: 1;
+  }
+  /* Letter peeking out */
+  .letter-peek {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 100px;
+    background: white;
+    border: 1.5px solid #e0d8c0;
+    border-radius: 4px;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    animation: peek-bounce 2s ease-in-out infinite;
+    transition: bottom 0.3s ease;
+  }
+  .envelope-wrap:hover .letter-peek { bottom: 50px; }
+  @keyframes peek-bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-4px); }
+  }
+
+  .wax-seal {
+    position: absolute;
+    bottom: -18px; left: 50%;
+    transform: translateX(-50%);
+    width: 44px; height: 44px;
+    background: radial-gradient(circle at 40% 35%, var(--gold2), var(--gold));
+    border-radius: 50%;
+    border: 2px solid #9a6e1a;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+    max-width: 400px;
+    margin: 0 auto 36px;
+  }
+
+  /* Urgency bar */
+  .urgency {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff8ee;
+    border: 1.5px solid #e8d5a0;
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 28px;
+    font-size: 0.88rem;
+  }
+  .urgency-dot {
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse-dot 1s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { box-shadow: 0 0 0 0 rgba(192,57,43,0.4); }
+    50%      { box-shadow: 0 0 0 6px rgba(192,57,43,0); }
+  }
+  .urgency-text { color: var(--ink); flex: 1; text-align: left; }
+  .urgency-text strong { color: var(--red); }
+  #countdown-inline { font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; }
+
+  /* CTA Button */
+  .cta {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    padding: 18px 48px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 4px 4px 0 var(--gold);
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: translateX(-100%);
+    animation: shine 3s ease infinite;
+  }
+  @keyframes shine {
+    0%   { transform: translateX(-100%); }
+    30%,100% { transform: translateX(100%); }
+  }
+  .cta:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--gold); }
+  .cta:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--gold); }
+
+  .fine-print {
+    font-size: 0.72rem;
+    color: #b0a888;
+    letter-spacing: 0.5px;
+  }
+
+  /* Trust badges */
+  .trust {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* ===== SCREEN 2: PRANK REVEAL ===== */
+  #screen-prank {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--ink);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px 24px;
+  }
+  #screen-prank.show {
+    display: flex;
+    animation: slam 0.5s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes slam {
+    0%   { opacity: 0; transform: scale(1.3); }
+    60%  { transform: scale(0.97); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .fool-icon {
+    font-size: clamp(5rem, 18vw, 9rem);
+    display: block;
+    margin-bottom: 10px;
+    animation: wobble 0.8s cubic-bezier(0.36,0.07,0.19,0.97) both 0.2s;
+  }
+  @keyframes wobble {
+    0%   { transform: rotate(-15deg) scale(0); }
+    40%  { transform: rotate(10deg) scale(1.2); }
+    70%  { transform: rotate(-5deg) scale(0.95); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  .reveal-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--gold2);
+    line-height: 1;
+    margin-bottom: 16px;
+    animation: fade-up 0.5s ease both 0.4s;
+  }
+  .reveal-sub {
+    font-size: clamp(1rem, 3vw, 1.3rem);
+    color: #888;
+    font-weight: 300;
+    max-width: 440px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    animation: fade-up 0.5s ease both 0.6s;
+  }
+  .reveal-sub em { color: var(--gold2); font-style: normal; font-weight: 400; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .share-section {
+    animation: fade-up 0.5s ease both 0.8s;
+    width: 100%;
+    max-width: 400px;
+  }
+  .share-label {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 12px;
+  }
+
+  /* Fake link box */
+  .link-box {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #1a1a1a;
+    border: 1.5px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .link-url {
+    flex: 1;
+    padding: 14px 16px;
+    font-size: 0.82rem;
+    color: #aaa;
+    font-family: monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.3px;
+  }
+  .copy-btn {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 14px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { background: var(--gold2); }
+  .copy-btn.copied { background: #1a6b3c; color: #fff; }
+
+  .again-btn {
+    background: transparent;
+    border: 1.5px solid #333;
+    color: #666;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 12px 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    width: 100%;
+  }
+  .again-btn:hover { border-color: #555; color: #999; }
+
+  /* Floating particles on reveal */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.5rem;
+    animation: particle-fly 2.5s ease forwards;
+    z-index: 200;
+  }
+  @keyframes particle-fly {
+    0%   { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.5); }
+  }
+
+  /* Progress bar below button */
+  .fake-progress {
+    margin-top: 14px;
+    text-align: left;
+  }
+  .fake-progress-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .fake-progress-track {
+    height: 5px;
+    background: #e0d8c4;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .fake-progress-fill {
+    height: 100%;
+    width: 87%;
+    background: linear-gradient(90deg, var(--green), #4caf82);
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+  }
+  .fake-progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: bar-shine 2s linear infinite;
+  }
+  @keyframes bar-shine {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN 1: THE BAIT ===== -->
+<div id="screen-invite">
+  <div class="from-badge">📨 Exclusive Delivery for <span>You</span></div>
+
+  <div class="envelope-wrap" onclick="openEnvelope()">
+    <div class="envelope">
+      <div class="letter-peek">🎁</div>
+      <div class="wax-seal">✦</div>
+    </div>
+  </div>
+
+  <h1>You've Been<br>Selected for a<br><em>Special Reward</em></h1>
+  <p class="desc">A friend thought you deserved something nice. Tap below to unwrap your exclusive, personalised gift — no strings attached.</p>
+
+  <div class="urgency">
+    <div class="urgency-dot"></div>
+    <div class="urgency-text">
+      <strong>47 people</strong> are viewing this right now · Expires in <span id="countdown-inline">04:59</span>
+    </div>
+  </div>
+
+  <button class="cta" onclick="revealPrank()">
+    🎁 &nbsp; Open My Gift
+  </button>
+  <div class="fine-print">No purchase necessary · Offer valid today only</div>
+
+  <div class="fake-progress">
+    <div class="fake-progress-label">
+      <span>Gifts Claimed</span>
+      <span>87% gone</span>
+    </div>
+    <div class="fake-progress-track">
+      <div class="fake-progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="trust">
+    <div class="trust-item">🔒 Secure</div>
+    <div class="trust-item">✅ Verified Sender</div>
+    <div class="trust-item">⚡ Instant Delivery</div>
+    <div class="trust-item">🏆 10,000+ Claimed</div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: THE PRANK ===== -->
+<div id="screen-prank">
+  <span class="fool-icon">🤡</span>
+  <div class="reveal-tag">APRIL FOOLS!</div>
+  <p class="reveal-sub">
+    There was never a gift 😂<br>
+    But you <em>did</em> just earn the title of<br>
+    <em>Today's #1 Certified Fool.</em><br><br>
+    Now pass it on — someone else deserves this.
+  </p>
+
+  <div class="share-section">
+    <div class="share-label">Share the prank 👇</div>
+    <div class="link-box">
+      <div class="link-url" id="share-url">gift-for-you.netlify.app/surprise</div>
+      <button class="copy-btn" id="copy-btn" onclick="copyLink()">Copy Link</button>
+    </div>
+    <button class="again-btn" onclick="resetPrank()">↩ Try again from the start</button>
+  </div>
+</div>
+
+<script>
+  // ---- Countdown ----
+  let secs = 299;
+  const el = document.getElementById('countdown-inline');
+  function tick() {
+    if (secs <= 0) secs = 299;
+    const m = String(Math.floor(secs/60)).padStart(2,'0');
+    const s = String(secs%60).padStart(2,'0');
+    el.textContent = m+':'+s;
+    secs--;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---- Envelope wiggle on load ----
+  function openEnvelope() {
+    revealPrank();
+  }
+
+  // ---- Viewer count flicker ----
+  const urgText = document.querySelector('.urgency-text');
+  setInterval(() => {
+    const n = 43 + Math.floor(Math.random()*12);
+    urgText.innerHTML = `<strong>${n} people</strong> are viewing this right now · Expires in <span id="countdown-inline">${el.textContent}</span>`;
+  }, 4000);
+
+  // ---- Reveal ----
+  function revealPrank() {
+    const prank = document.getElementById('screen-prank');
+    prank.classList.add('show');
+
+    // Show link as current page
+    document.getElementById('share-url').textContent = window.location.href || 'april-fools-prank.html';
+
+    // Launch particles
+    const icons = ['🤡','😂','💀','🃏','🎭','👻','🎉','💸'];
+    for (let i = 0; i < 24; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = icons[Math.floor(Math.random()*icons.length)];
+        p.style.left = (10 + Math.random()*80) + 'vw';
+        p.style.top  = (10 + Math.random()*80) + 'vh';
+        p.style.setProperty('--tx', (Math.random()-0.5)*200+'px');
+        p.style.setProperty('--ty', (Math.random()-0.5)*200+'px');
+        p.style.setProperty('--rot', (Math.random()*720-360)+'deg');
+        p.style.fontSize = (1+Math.random()*2.5)+'rem';
+        document.body.appendChild(p);
+        setTimeout(()=>p.remove(), 2500);
+      }, i * 60);
+    }
+  }
+
+  // ---- Copy link ----
+  function copyLink() {
+    const url = window.location.href || document.getElementById('share-url').textContent;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy Link';
+        btn.classList.remove('copied');
+      }, 2500);
+    }).catch(() => {
+      // fallback
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = 'Copy Link', 2000);
+    });
+  }
+
+  // ---- Reset ----
+  function resetPrank() {
+    document.getElementById('screen-prank').classList.remove('show');
+    secs = 299;
+  }
+</script>
+</body>
+</html>
